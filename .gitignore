@@ -48,4 +48,6 @@ app.*.map.json
 .venv/
 *.apk
 *.aab
+linkedin_assets/
+
 
