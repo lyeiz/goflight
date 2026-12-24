@@ -1,114 +1,143 @@
 import 'package:flutter/material.dart';
+import '../state/app_state_scope.dart';
+import '../theme/app_theme.dart';
+import 'login_page.dart';
 
-class PrivacySecurityPage extends StatefulWidget {
+class PrivacySecurityPage extends StatelessWidget {
   const PrivacySecurityPage({super.key});
-  @override
-  State<PrivacySecurityPage> createState() => _PrivacySecurityPageState();
-}
-
-class _PrivacySecurityPageState extends State<PrivacySecurityPage> {
-  bool _shareProfile = false;
-  bool _publicProfile = false;
-  bool _allowDataAnalytics = true;
-  bool _twoFactorEnabled = false;
 
   @override
   Widget build(BuildContext context) {
+    final appState = AppStateScope.of(context);
+
     return Scaffold(
-      appBar: AppBar(title: const Text('Privacy & Keamanan')),
+      backgroundColor: Colors.white,
+      appBar: AppBar(
+        backgroundColor: AppColors.primaryBlue,
+        title: const Text('Privat Profil & Keamanan'),
+      ),
       body: ListView(
         children: [
-          ListTile(
+          SwitchListTile(
+            activeTrackColor: AppColors.primaryBlue,
             title: const Text('Bagikan Profil'),
             subtitle: const Text('Izinkan orang lain melihat profil Anda'),
-            trailing: Switch(
-              value: _shareProfile,
-              onChanged: (v) => setState(() => _shareProfile = v),
-            ),
+            value: appState.shareProfile,
+            onChanged: (v) => appState.setPrivacyOptions(share: v),
           ),
-          const Divider(),
-          ListTile(
+          const Divider(height: 1),
+          SwitchListTile(
+            activeTrackColor: AppColors.primaryBlue,
             title: const Text('Profil Publik'),
             subtitle: const Text('Buat profil Anda dapat dilihat publik'),
-            trailing: Switch(
-              value: _publicProfile,
-              onChanged: (v) => setState(() => _publicProfile = v),
-            ),
+            value: appState.publicProfile,
+            onChanged: (v) => appState.setPrivacyOptions(publicProf: v),
           ),
-          const Divider(),
-          ListTile(
+          const Divider(height: 1),
+          SwitchListTile(
+            activeTrackColor: AppColors.primaryBlue,
             title: const Text('Data Analytics'),
-            subtitle: const Text('Bantu kami memperbaiki layanan'),
-            trailing: Switch(
-              value: _allowDataAnalytics,
-              onChanged: (v) => setState(() => _allowDataAnalytics = v),
-            ),
+            subtitle: const Text('Bantu kami meningkatkan performa aplikasi'),
+            value: appState.allowDataAnalytics,
+            onChanged: (v) => appState.setPrivacyOptions(analytics: v),
           ),
-          const Divider(),
-          ListTile(
-            title: const Text('Verifikasi Dua Faktor'),
-            subtitle: const Text('Tingkatkan keamanan akun Anda'),
-            trailing: Switch(
-              value: _twoFactorEnabled,
-              onChanged: (v) {
-                setState(() => _twoFactorEnabled = v);
-                if (v) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Verifikasi dua faktor diaktifkan'),
-                    ),
-                  );
-                }
-              },
-            ),
+          const Divider(height: 1),
+          SwitchListTile(
+            activeTrackColor: AppColors.primaryBlue,
+            title: const Text('Verifikasi Dua Faktor (2FA)'),
+            subtitle: const Text('Perlindungan ekstra saat login'),
+            value: appState.twoFactorEnabled,
+            onChanged: (v) {
+              appState.setPrivacyOptions(twoFactor: v);
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(
+                    v
+                        ? 'Verifikasi dua faktor diaktifkan'
+                        : 'Verifikasi dua faktor dimatikan',
+                  ),
+                  backgroundColor: AppColors.primaryBlue,
+                ),
+              );
+            },
           ),
-          const Divider(),
+          const Divider(height: 1),
           Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(18),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const SizedBox(height: 16),
                 const Text(
                   'Data Pribadi',
-                  style: TextStyle(fontWeight: FontWeight.bold),
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                    color: AppColors.textDark,
+                  ),
                 ),
-                const SizedBox(height: 16),
-                ListTile(
-                  leading: const Icon(Icons.delete_outline),
-                  title: const Text('Hapus Akun'),
-                  subtitle: const Text('Hapus semua data pribadi Anda'),
-                  onTap: () {
-                    showDialog(
-                      context: context,
-                      builder: (_) => AlertDialog(
-                        title: const Text('Hapus Akun?'),
-                        content: const Text(
-                          'Tindakan ini tidak dapat dibatalkan. Semua data Anda akan dihapus permanen.',
-                        ),
-                        actions: [
-                          TextButton(
-                            onPressed: () => Navigator.pop(context),
-                            child: const Text('Batal'),
-                          ),
-                          ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.red,
-                            ),
-                            onPressed: () {
-                              Navigator.pop(context);
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text('Akun dihapus'),
-                                ),
-                              );
-                            },
-                            child: const Text('Hapus'),
-                          ),
-                        ],
+                const SizedBox(height: 10),
+                Container(
+                  decoration: BoxDecoration(
+                    color: Colors.red.shade50,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: Colors.red.shade100),
+                  ),
+                  child: ListTile(
+                    leading: const Icon(
+                      Icons.delete_outline_rounded,
+                      color: AppColors.errorRed,
+                    ),
+                    title: const Text(
+                      'Hapus Akun',
+                      style: TextStyle(
+                        color: AppColors.errorRed,
+                        fontWeight: FontWeight.bold,
                       ),
-                    );
-                  },
+                    ),
+                    subtitle: const Text(
+                      'Hapus akun dan keluar dari aplikasi',
+                    ),
+                    onTap: () {
+                      showDialog<void>(
+                        context: context,
+                        builder: (ctx) => AlertDialog(
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(18),
+                          ),
+                          title: const Text(
+                            'Hapus Akun?',
+                            style: TextStyle(fontWeight: FontWeight.bold),
+                          ),
+                          content: const Text(
+                            'Tindakan ini tidak dapat dibatalkan. Akun Anda akan dihapus dari perangkat ini.',
+                          ),
+                          actions: [
+                            TextButton(
+                              onPressed: () => Navigator.of(ctx).pop(),
+                              child: const Text('Batal'),
+                            ),
+                            ElevatedButton(
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: AppColors.errorRed,
+                                minimumSize: const Size(100, 40),
+                              ),
+                              onPressed: () {
+                                appState.deleteCurrentAccount();
+                                Navigator.of(ctx).pop();
+                                Navigator.of(context).pushAndRemoveUntil(
+                                  MaterialPageRoute(
+                                    builder: (_) => const LoginPage(),
+                                  ),
+                                  (_) => false,
+                                );
+                              },
+                              child: const Text('Hapus'),
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
                 ),
               ],
             ),

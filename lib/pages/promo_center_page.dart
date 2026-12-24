@@ -29,6 +29,7 @@ class PromoCenterPage extends StatelessWidget {
               'assets/banner_travel_sale.png',
               height: 150,
               width: double.infinity,
+              cacheWidth: 720,
               fit: BoxFit.cover,
             ),
           ),
@@ -211,6 +212,7 @@ class PopularPlacesPage extends StatelessWidget {
                     place.imageAsset,
                     height: 175,
                     width: double.infinity,
+                    cacheWidth: 720,
                     fit: BoxFit.cover,
                   ),
                   Padding(

@@ -1,26 +1,37 @@
 import 'package:flutter/material.dart';
 import '../models/models.dart';
 import '../state/app_state_scope.dart';
+import '../theme/app_theme.dart';
+import '../utils/helpers.dart';
+import 'eticket_page.dart';
 
 class PaymentHistoryPage extends StatelessWidget {
   const PaymentHistoryPage({super.key});
 
-  String _formatDate(DateTime d) => '${_two(d.day)}-${_two(d.month)}-${d.year}';
-  String _formatTime(DateTime d) => '${_two(d.hour)}:${_two(d.minute)}';
-  String _two(int n) => n.toString().padLeft(2, '0');
-
-  String _formatCurrency(double value) {
-    final intVal = value.round();
-    final s = intVal.toString();
-    final buf = StringBuffer();
-    for (int i = 0; i < s.length; i++) {
-      final idxFromEnd = s.length - i;
-      buf.write(s[i]);
-      if (idxFromEnd > 1 && idxFromEnd % 3 == 1) {
-        buf.write('.');
-      }
+  String _statusLabel(BookingStatus status) {
+    switch (status) {
+      case BookingStatus.upcoming:
+        return 'Upcoming';
+      case BookingStatus.completed:
+        return 'Selesai';
+      case BookingStatus.cancelled:
+        return 'Dibatalkan';
+      case BookingStatus.refunded:
+        return 'Refunded';
     }
-    return 'Rp ${buf.toString()}';
+  }
+
+  Color _statusColor(BookingStatus status) {
+    switch (status) {
+      case BookingStatus.upcoming:
+        return AppColors.primaryBlue;
+      case BookingStatus.completed:
+        return Colors.green.shade700;
+      case BookingStatus.cancelled:
+        return AppColors.errorRed;
+      case BookingStatus.refunded:
+        return Colors.orange.shade800;
+    }
   }
 
   @override
@@ -29,89 +40,124 @@ class PaymentHistoryPage extends StatelessWidget {
     final allBookings = appState.bookings;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Riwayat Pembayaran')),
+      backgroundColor: AppColors.scaffoldBg,
+      appBar: AppBar(
+        backgroundColor: AppColors.primaryBlue,
+        title: const Text('Riwayat Pembayaran'),
+      ),
       body: allBookings.isEmpty
           ? const Center(
-              child: Text('Belum ada riwayat pembayaran.'),
+              child: Text(
+                'Belum ada riwayat pembayaran.',
+                style: TextStyle(color: AppColors.textMuted),
+              ),
             )
           : ListView.separated(
               padding: const EdgeInsets.all(16),
               itemCount: allBookings.length,
               separatorBuilder: (_, __) => const SizedBox(height: 12),
               itemBuilder: (context, index) {
-                final b = allBookings[allBookings.length - 1 - index];
-                final isCompleted = b.flight.departure.isBefore(DateTime.now());
-                return Card(
-                  elevation: 2,
-                  child: ListTile(
-                    leading: CircleAvatar(
-                      backgroundColor: isCompleted ? Colors.green : Colors.blue,
-                      child: Icon(
-                        isCompleted ? Icons.check_circle : Icons.flight_takeoff,
-                        color: Colors.white,
+                final b = allBookings[index];
+                final badgeColor = _statusColor(b.status);
+
+                return RepaintBoundary(
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(14),
+                      boxShadow: AppShadows.soft,
+                    ),
+                    child: ListTile(
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 8,
                       ),
-                    ),
-                    title: Text(b.flight.airline),
-                    subtitle: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          '${b.flight.from} → ${b.flight.to}',
-                          style: const TextStyle(fontSize: 12),
+                      leading: CircleAvatar(
+                        backgroundColor: badgeColor.withValues(alpha: 0.14),
+                        child: Icon(
+                          b.status == BookingStatus.completed
+                              ? Icons.check_circle_rounded
+                              : Icons.flight_takeoff_rounded,
+                          color: badgeColor,
                         ),
-                        Text(
-                          '${_formatDate(b.flight.departure)} ${_formatTime(b.flight.departure)}',
-                          style:
-                              const TextStyle(fontSize: 11, color: Colors.grey),
-                        ),
-                        Text(
-                          'Kode: ${b.id}',
-                          style:
-                              const TextStyle(fontSize: 11, color: Colors.grey),
-                        ),
-                      ],
-                    ),
-                    trailing: Column(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Text(
-                          _formatCurrency(b.totalPrice),
-                          style: const TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 14,
+                      ),
+                      title: Text(
+                        b.flight.airline,
+                        style: const TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                      subtitle: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '${b.flight.from} → ${b.flight.to}',
+                            style: const TextStyle(fontSize: 12.5),
                           ),
-                        ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: isCompleted
-                                ? Colors.green[100]
-                                : Colors.blue[100],
-                            borderRadius: BorderRadius.circular(4),
-                          ),
-                          child: Text(
-                            isCompleted ? 'Selesai' : 'Upcoming',
-                            style: TextStyle(
-                              fontSize: 11,
-                              color: isCompleted
-                                  ? Colors.green[700]
-                                  : Colors.blue[700],
-                              fontWeight: FontWeight.bold,
+                          Text(
+                            '${formatDayMonthYear(b.flight.departure)} · ${formatTimeDot(b.flight.departure)}',
+                            style: const TextStyle(
+                              fontSize: 11.5,
+                              color: AppColors.textMuted,
                             ),
                           ),
-                        ),
-                      ],
+                          Text(
+                            'Kode: ${b.id}',
+                            style: const TextStyle(
+                              fontSize: 11,
+                              color: AppColors.textMuted,
+                            ),
+                          ),
+                        ],
+                      ),
+                      trailing: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Text(
+                            formatCurrency(
+                              b.totalPrice,
+                              currency: appState.currency,
+                            ),
+                            style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 13.5,
+                              color: AppColors.textDark,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: badgeColor.withValues(alpha: 0.14),
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: Text(
+                              _statusLabel(b.status),
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: badgeColor,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      onTap: () {
+                        showModalBottomSheet<void>(
+                          context: context,
+                          isScrollControlled: true,
+                          backgroundColor: Colors.white,
+                          shape: const RoundedRectangleBorder(
+                            borderRadius:
+                                BorderRadius.vertical(top: Radius.circular(22)),
+                          ),
+                          builder: (_) =>
+                              _PaymentHistoryDetailSheet(booking: b),
+                        );
+                      },
                     ),
-                    onTap: () {
-                      showModalBottomSheet(
-                        context: context,
-                        builder: (_) => _PaymentHistoryDetailSheet(booking: b),
-                      );
-                    },
                   ),
                 );
               },
@@ -125,27 +171,21 @@ class _DetailRow extends StatelessWidget {
   final String value;
   final bool isBold;
 
-  const _DetailRow(
-    this.label,
-    this.value, {
-    this.isBold = false,
-  });
+  const _DetailRow(this.label, this.value, {this.isBold = false});
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
+      padding: const EdgeInsets.symmetric(vertical: 5),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
-            label,
-            style: const TextStyle(color: Colors.grey),
-          ),
+          Text(label, style: const TextStyle(color: AppColors.textMuted)),
           Text(
             value,
             style: TextStyle(
-              fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
+              fontWeight: isBold ? FontWeight.bold : FontWeight.w500,
+              color: AppColors.textDark,
             ),
           ),
         ],
@@ -156,215 +196,86 @@ class _DetailRow extends StatelessWidget {
 
 class _PaymentHistoryDetailSheet extends StatelessWidget {
   final Booking booking;
+
   const _PaymentHistoryDetailSheet({required this.booking});
-
-  String _formatDate(DateTime d) => '${_two(d.day)}-${_two(d.month)}-${d.year}';
-  String _formatTime(DateTime d) => '${_two(d.hour)}:${_two(d.minute)}';
-  String _two(int n) => n.toString().padLeft(2, '0');
-
-  String _formatCurrency(double value) {
-    final intVal = value.round();
-    final s = intVal.toString();
-    final buf = StringBuffer();
-    for (int i = 0; i < s.length; i++) {
-      final idxFromEnd = s.length - i;
-      buf.write(s[i]);
-      if (idxFromEnd > 1 && idxFromEnd % 3 == 1) {
-        buf.write('.');
-      }
-    }
-    return 'Rp ${buf.toString()}';
-  }
-
-  String _cabinClassLabel(CabinClass c) {
-    switch (c) {
-      case CabinClass.economy:
-        return 'Ekonomi';
-      case CabinClass.firstClass:
-        return 'Premium / First';
-      case CabinClass.business:
-        return 'Bisnis';
-    }
-  }
-
-  String _paymentLabel(PaymentMethod m) {
-    switch (m) {
-      case PaymentMethod.visa:
-        return 'Visa';
-      case PaymentMethod.masterCard:
-        return 'Mastercard';
-      case PaymentMethod.atm:
-        return 'ATM / VA';
-      case PaymentMethod.qris:
-        return 'QRIS';
-      case PaymentMethod.eWallet:
-        return 'E-Wallet';
-      case PaymentMethod.payLater:
-        return 'TPayLater';
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
+    final appState = AppStateScope.of(context);
     final b = booking;
-    final isCompleted = b.flight.departure.isBefore(DateTime.now());
 
     return SafeArea(
       child: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Center(
-                child: CircleAvatar(
-                  radius: 30,
-                  backgroundColor: isCompleted ? Colors.green : Colors.blue,
-                  child: Icon(
-                    isCompleted ? Icons.check_circle : Icons.flight_takeoff,
-                    color: Colors.white,
-                    size: 30,
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Center(
+              child: Text(
+                'Detail Transaksi ${b.id}',
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 17,
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            const Divider(height: 1),
+            const SizedBox(height: 14),
+            _DetailRow('Maskapai', b.flight.airline),
+            _DetailRow(
+              'Rute',
+              '${b.flight.from} (${b.flight.fromAirport}) → ${b.flight.to} (${b.flight.toAirport})',
+            ),
+            _DetailRow('Penumpang', '${b.passengerName} (${b.passengers} org)'),
+            _DetailRow('Kelas', cabinClassLabel(b.cabinClass)),
+            _DetailRow('Kursi', b.seatNumber),
+            _DetailRow(
+              'Metode Pembayaran',
+              b.viaPayLater ? 'TPayLater' : paymentMethodLabel(b.paymentMethod),
+            ),
+            _DetailRow(
+              'Total Bayar',
+              formatCurrency(b.totalPrice, currency: appState.currency),
+              isBold: true,
+            ),
+            _DetailRow(
+              'Tanggal Transaksi',
+              '${formatDayMonthYear(b.bookedAt)} ${formatTimeDot(b.bookedAt)}',
+            ),
+            const SizedBox(height: 20),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(0, 44),
+                    ),
+                    child: const Text('Tutup'),
                   ),
                 ),
-              ),
-              const SizedBox(height: 16),
-              Center(
-                child: Text(
-                  isCompleted ? 'Perjalanan Selesai' : 'Perjalanan Mendatang',
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 16,
+                const SizedBox(width: 10),
+                Expanded(
+                  child: ElevatedButton(
+                    onPressed: () {
+                      Navigator.of(context).pop();
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => ETicketPage(booking: b),
+                        ),
+                      );
+                    },
+                    style: ElevatedButton.styleFrom(
+                      minimumSize: const Size(0, 44),
+                    ),
+                    child: const Text('Lihat e-Tiket'),
                   ),
                 ),
-              ),
-              const SizedBox(height: 16),
-              const Divider(),
-              const SizedBox(height: 16),
-              Text(
-                'Detail Penerbangan',
-                style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 14,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: Colors.grey[100],
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      b.flight.airline,
-                      style: const TextStyle(fontWeight: FontWeight.bold),
-                    ),
-                    const SizedBox(height: 8),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Text(
-                              'Berangkat',
-                              style:
-                                  TextStyle(fontSize: 12, color: Colors.grey),
-                            ),
-                            Text(
-                              _formatTime(b.flight.departure),
-                              style: const TextStyle(
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            Text(
-                              '${b.flight.fromAirport} (${b.flight.from})',
-                              style: const TextStyle(fontSize: 12),
-                            ),
-                          ],
-                        ),
-                        const Icon(Icons.arrow_forward),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          children: [
-                            const Text(
-                              'Tiba',
-                              style:
-                                  TextStyle(fontSize: 12, color: Colors.grey),
-                            ),
-                            Text(
-                              _formatTime(b.flight.arrival),
-                              style: const TextStyle(
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            Text(
-                              '${b.flight.toAirport} (${b.flight.to})',
-                              style: const TextStyle(fontSize: 12),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      _formatDate(b.flight.departure),
-                      style: const TextStyle(fontSize: 12, color: Colors.grey),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 16),
-              Text(
-                'Detail Pemesanan',
-                style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 14,
-                ),
-              ),
-              const SizedBox(height: 8),
-              _DetailRow('Kode Booking', b.id),
-              _DetailRow('Nama Penumpang', b.passengerName),
-              _DetailRow('Nomor Telepon', b.phone),
-              _DetailRow('Jumlah Penumpang', '${b.passengers} orang'),
-              _DetailRow('Kelas Penerbangan', _cabinClassLabel(b.cabinClass)),
-              const SizedBox(height: 16),
-              Text(
-                'Detail Pembayaran',
-                style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 14,
-                ),
-              ),
-              const SizedBox(height: 8),
-              _DetailRow(
-                'Metode Pembayaran',
-                b.viaPayLater ? 'TPayLater' : _paymentLabel(b.paymentMethod),
-              ),
-              _DetailRow(
-                'Total',
-                _formatCurrency(b.totalPrice),
-                isBold: true,
-              ),
-              _DetailRow(
-                'Tanggal Pemesanan',
-                '${_formatDate(b.bookedAt)} ${_formatTime(b.bookedAt)}',
-              ),
-              const SizedBox(height: 24),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: () {
-                    Navigator.of(context).pop();
-                  },
-                  child: const Text('Tutup'),
-                ),
-              ),
-            ],
-          ),
+              ],
+            ),
+          ],
         ),
       ),
     );

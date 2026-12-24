@@ -9,6 +9,14 @@ import 'utils/app_localizations.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Keep image cache lean for low-RAM mobile devices (35 MB / 60 entries)
+  PaintingBinding.instance.imageCache.maximumSize = 60;
+  PaintingBinding.instance.imageCache.maximumSizeBytes = 35 << 20;
+
+  SystemChrome.setPreferredOrientations(const [
+    DeviceOrientation.portraitUp,
+  ]);
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../state/app_state_scope.dart';
+import '../theme/app_theme.dart';
 
 class ChangePasswordPage extends StatefulWidget {
   const ChangePasswordPage({super.key});
@@ -7,20 +9,12 @@ class ChangePasswordPage extends StatefulWidget {
 }
 
 class _ChangePasswordPageState extends State<ChangePasswordPage> {
-  late TextEditingController _oldPasswordCtrl;
-  late TextEditingController _newPasswordCtrl;
-  late TextEditingController _confirmPasswordCtrl;
+  final _oldPasswordCtrl = TextEditingController();
+  final _newPasswordCtrl = TextEditingController();
+  final _confirmPasswordCtrl = TextEditingController();
   bool _showOldPassword = false;
   bool _showNewPassword = false;
   bool _showConfirmPassword = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _oldPasswordCtrl = TextEditingController();
-    _newPasswordCtrl = TextEditingController();
-    _confirmPasswordCtrl = TextEditingController();
-  }
 
   @override
   void dispose() {
@@ -31,46 +25,71 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
   }
 
   void _changePassword() {
-    if (_oldPasswordCtrl.text.isEmpty) {
+    final oldPass = _oldPasswordCtrl.text.trim();
+    final newPass = _newPasswordCtrl.text.trim();
+    final confirmPass = _confirmPasswordCtrl.text.trim();
+
+    if (oldPass.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Masukkan password lama Anda')),
       );
       return;
     }
-    if (_newPasswordCtrl.text.isEmpty) {
+    if (newPass.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Masukkan password baru')),
       );
       return;
     }
-    if (_newPasswordCtrl.text != _confirmPasswordCtrl.text) {
+    if (newPass != confirmPass) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Password tidak cocok')),
+        const SnackBar(
+          content: Text('Konfirmasi password tidak cocok'),
+          backgroundColor: Colors.orange,
+        ),
       );
       return;
     }
-    if (_newPasswordCtrl.text.length < 6) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Password minimal 6 karakter')),
-      );
-      return;
-    }
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Password berhasil diubah')),
+
+    final appState = AppStateScope.read(context);
+    final err = appState.changePassword(
+      oldPassword: oldPass,
+      newPassword: newPass,
     );
-    Navigator.pop(context);
+
+    if (err != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(err),
+          backgroundColor: AppColors.errorRed,
+        ),
+      );
+      return;
+    }
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Password berhasil diperbarui'),
+        backgroundColor: Colors.green,
+      ),
+    );
+    Navigator.of(context).pop();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Ubah Password')),
+      backgroundColor: Colors.white,
+      appBar: AppBar(
+        backgroundColor: AppColors.primaryBlue,
+        title: const Text('Password & Keamanan'),
+      ),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(20),
         children: [
           const Text(
-            'Untuk keamanan akun Anda, gunakan password yang kuat dan unik.',
-            style: TextStyle(color: Colors.grey),
+            'Untuk keamanan akun Go Flight Anda, gunakan password yang kuat minimal 6 karakter.',
+            style: TextStyle(color: AppColors.textMuted, height: 1.4),
           ),
           const SizedBox(height: 24),
           TextField(
@@ -78,10 +97,11 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
             obscureText: !_showOldPassword,
             decoration: InputDecoration(
               labelText: 'Password Lama',
-              border: const OutlineInputBorder(),
+              prefixIcon: const Icon(Icons.lock_outline),
               suffixIcon: IconButton(
                 icon: Icon(
-                    _showOldPassword ? Icons.visibility : Icons.visibility_off),
+                  _showOldPassword ? Icons.visibility : Icons.visibility_off,
+                ),
                 onPressed: () =>
                     setState(() => _showOldPassword = !_showOldPassword),
               ),
@@ -93,10 +113,11 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
             obscureText: !_showNewPassword,
             decoration: InputDecoration(
               labelText: 'Password Baru',
-              border: const OutlineInputBorder(),
+              prefixIcon: const Icon(Icons.lock_reset_outlined),
               suffixIcon: IconButton(
                 icon: Icon(
-                    _showNewPassword ? Icons.visibility : Icons.visibility_off),
+                  _showNewPassword ? Icons.visibility : Icons.visibility_off,
+                ),
                 onPressed: () =>
                     setState(() => _showNewPassword = !_showNewPassword),
               ),
@@ -108,20 +129,23 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
             obscureText: !_showConfirmPassword,
             decoration: InputDecoration(
               labelText: 'Konfirmasi Password Baru',
-              border: const OutlineInputBorder(),
+              prefixIcon: const Icon(Icons.check_circle_outline),
               suffixIcon: IconButton(
-                icon: Icon(_showConfirmPassword
-                    ? Icons.visibility
-                    : Icons.visibility_off),
+                icon: Icon(
+                  _showConfirmPassword
+                      ? Icons.visibility
+                      : Icons.visibility_off,
+                ),
                 onPressed: () => setState(
-                    () => _showConfirmPassword = !_showConfirmPassword),
+                  () => _showConfirmPassword = !_showConfirmPassword,
+                ),
               ),
             ),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 28),
           ElevatedButton(
             onPressed: _changePassword,
-            child: const Text('Ubah Password'),
+            child: const Text('Simpan Password Baru'),
           ),
         ],
       ),

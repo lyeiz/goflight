@@ -22,6 +22,8 @@ class AirlineLogo extends StatelessWidget {
         asset,
         width: width,
         height: height,
+        cacheWidth: (width * 2).round(),
+        filterQuality: FilterQuality.medium,
         fit: BoxFit.contain,
         errorBuilder: (_, __, ___) => _buildFallbackBadge(),
       );

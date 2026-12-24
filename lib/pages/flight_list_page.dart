@@ -215,125 +215,129 @@ class _FlightListPageState extends State<FlightListPage> {
                       final classPrice =
                           flight.getPriceForClass(widget.cabinClass);
 
-                      return InkWell(
-                        onTap: () {
-                          Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (_) => FlightDetailPage(
-                                flight: flight,
-                                passengers: widget.passengers,
-                                cabinClass: widget.cabinClass,
+                      return RepaintBoundary(
+                        child: InkWell(
+                          onTap: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) => FlightDetailPage(
+                                  flight: flight,
+                                  passengers: widget.passengers,
+                                  cabinClass: widget.cabinClass,
+                                ),
                               ),
+                            );
+                          },
+                          borderRadius: BorderRadius.circular(14),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 4,
+                              vertical: 18,
                             ),
-                          );
-                        },
-                        borderRadius: BorderRadius.circular(14),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 4,
-                            vertical: 18,
-                          ),
-                          child: Row(
-                            children: [
-                              // Airline Logo (Garuda, Batik Air, Lion Air, etc.)
-                              AirlineLogo(
-                                airline: flight.airline,
-                                width: 96,
-                                height: 42,
-                              ),
-                              const SizedBox(width: 12),
-                              // Center Airline Name + Price + Perks
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.center,
+                            child: Row(
+                              children: [
+                                // Airline Logo (Garuda, Batik Air, Lion Air, etc.)
+                                AirlineLogo(
+                                  airline: flight.airline,
+                                  width: 96,
+                                  height: 42,
+                                ),
+                                const SizedBox(width: 12),
+                                // Center Airline Name + Price + Perks
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.center,
+                                    children: [
+                                      Text(
+                                        flight.airline,
+                                        textAlign: TextAlign.center,
+                                        style: const TextStyle(
+                                          fontSize: 15,
+                                          fontWeight: FontWeight.bold,
+                                          color: AppColors.textDark,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 3),
+                                      Text(
+                                        formatFlightListPrice(
+                                          classPrice,
+                                          currency: appState.currency,
+                                        ),
+                                        textAlign: TextAlign.center,
+                                        style: TextStyle(
+                                          fontSize: 13.5,
+                                          fontWeight: FontWeight.bold,
+                                          color: Colors.grey.shade700,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        children: [
+                                          Text(
+                                            flight.isDirect
+                                                ? 'Langsung · ${formatDuration(flight.duration)}'
+                                                : '1 Transit · ${formatDuration(flight.duration)}',
+                                            style: const TextStyle(
+                                              fontSize: 11,
+                                              color: AppColors.textMuted,
+                                            ),
+                                          ),
+                                          if (flight.isPromo) ...[
+                                            const SizedBox(width: 6),
+                                            Container(
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                horizontal: 6,
+                                                vertical: 1,
+                                              ),
+                                              decoration: BoxDecoration(
+                                                color: const Color(0xFFFFF0DB),
+                                                borderRadius:
+                                                    BorderRadius.circular(4),
+                                              ),
+                                              child: const Text(
+                                                'PROMO',
+                                                style: TextStyle(
+                                                  fontSize: 9.5,
+                                                  fontWeight: FontWeight.bold,
+                                                  color: Color(0xFFD97706),
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ],
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                // Departure Time (06.00, 07.00, 09.30)
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.end,
                                   children: [
                                     Text(
-                                      flight.airline,
-                                      textAlign: TextAlign.center,
+                                      formatTimeDot(flight.departure),
                                       style: const TextStyle(
-                                        fontSize: 15,
+                                        fontSize: 16,
                                         fontWeight: FontWeight.bold,
                                         color: AppColors.textDark,
                                       ),
                                     ),
-                                    const SizedBox(height: 3),
+                                    const SizedBox(height: 2),
                                     Text(
-                                      formatFlightListPrice(
-                                        classPrice,
-                                        currency: appState.currency,
+                                      'Tiba ${formatTimeDot(flight.arrival)}',
+                                      style: const TextStyle(
+                                        fontSize: 11,
+                                        color: AppColors.textMuted,
                                       ),
-                                      textAlign: TextAlign.center,
-                                      style: TextStyle(
-                                        fontSize: 13.5,
-                                        fontWeight: FontWeight.bold,
-                                        color: Colors.grey.shade700,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 4),
-                                    Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      children: [
-                                        Text(
-                                          flight.isDirect
-                                              ? 'Langsung · ${formatDuration(flight.duration)}'
-                                              : '1 Transit · ${formatDuration(flight.duration)}',
-                                          style: const TextStyle(
-                                            fontSize: 11,
-                                            color: AppColors.textMuted,
-                                          ),
-                                        ),
-                                        if (flight.isPromo) ...[
-                                          const SizedBox(width: 6),
-                                          Container(
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal: 6,
-                                              vertical: 1,
-                                            ),
-                                            decoration: BoxDecoration(
-                                              color: const Color(0xFFFFF0DB),
-                                              borderRadius:
-                                                  BorderRadius.circular(4),
-                                            ),
-                                            child: const Text(
-                                              'PROMO',
-                                              style: TextStyle(
-                                                fontSize: 9.5,
-                                                fontWeight: FontWeight.bold,
-                                                color: Color(0xFFD97706),
-                                              ),
-                                            ),
-                                          ),
-                                        ],
-                                      ],
                                     ),
                                   ],
                                 ),
-                              ),
-                              const SizedBox(width: 8),
-                              // Departure Time (06.00, 07.00, 09.30)
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.end,
-                                children: [
-                                  Text(
-                                    formatTimeDot(flight.departure),
-                                    style: const TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.bold,
-                                      color: AppColors.textDark,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    'Tiba ${formatTimeDot(flight.arrival)}',
-                                    style: const TextStyle(
-                                      fontSize: 11,
-                                      color: AppColors.textMuted,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                         ),
                       );

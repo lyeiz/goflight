@@ -157,6 +157,7 @@ class MenuPage extends StatelessWidget {
                                   ? ClipOval(
                                       child: Image.file(
                                         File(appState.profilePhotoAsset!),
+                                        cacheWidth: 160,
                                         fit: BoxFit.cover,
                                       ),
                                     )

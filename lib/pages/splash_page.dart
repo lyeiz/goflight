@@ -4,7 +4,7 @@ import '../theme/app_theme.dart';
 import 'login_page.dart';
 import 'main_shell_page.dart';
 
-/// Splash Screen sesuai Tampilan Login/1.png
+/// Splash Screen sesuai Tampilan Login/1.png + precache aset & tunggu sesi lokal siap
 class SplashPage extends StatefulWidget {
   const SplashPage({super.key});
 
@@ -17,13 +17,14 @@ class _SplashPageState extends State<SplashPage>
   late final AnimationController _controller;
   late final Animation<double> _scaleAnim;
   late final Animation<double> _fadeAnim;
+  bool _navigated = false;
 
   @override
   void initState() {
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 900),
+      duration: const Duration(milliseconds: 700),
     );
     _scaleAnim = CurvedAnimation(
       parent: _controller,
@@ -34,20 +35,49 @@ class _SplashPageState extends State<SplashPage>
       curve: Curves.easeIn,
     );
     _controller.forward();
+  }
 
-    Future.delayed(const Duration(milliseconds: 1800), () {
-      if (!mounted) return;
-      final appState = AppStateScope.of(context);
-      Navigator.of(context).pushReplacement(
-        PageRouteBuilder(
-          transitionDuration: const Duration(milliseconds: 400),
-          pageBuilder: (_, __, ___) =>
-              appState.isLoggedIn ? const MainShellPage() : const LoginPage(),
-          transitionsBuilder: (_, anim, __, child) =>
-              FadeTransition(opacity: anim, child: child),
-        ),
-      );
-    });
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_navigated) {
+      _navigated = true;
+      _bootstrapAndNavigate();
+    }
+  }
+
+  Future<void> _bootstrapAndNavigate() async {
+    final appState = AppStateScope.read(context);
+
+    // Precache critical UI images while loading persisted session in parallel
+    await Future.wait<void>([
+      appState.initialized,
+      Future<void>.delayed(const Duration(milliseconds: 1100)),
+      _safePrecache('assets/icon.png'),
+      _safePrecache('assets/banner_travel_sale.png'),
+      _safePrecache('assets/pop_fuji.png'),
+      _safePrecache('assets/google.png'),
+      _safePrecache('assets/facebook.png'),
+    ]);
+
+    if (!mounted) return;
+    Navigator.of(context).pushReplacement(
+      PageRouteBuilder(
+        transitionDuration: const Duration(milliseconds: 300),
+        pageBuilder: (_, __, ___) =>
+            appState.isLoggedIn ? const MainShellPage() : const LoginPage(),
+        transitionsBuilder: (_, anim, __, child) =>
+            FadeTransition(opacity: anim, child: child),
+      ),
+    );
+  }
+
+  Future<void> _safePrecache(String assetPath) async {
+    try {
+      await precacheImage(AssetImage(assetPath), context);
+    } catch (_) {
+      // Ignore precache errors in headless widget tests
+    }
   }
 
   @override
@@ -84,6 +114,7 @@ class _SplashPageState extends State<SplashPage>
                   child: ClipOval(
                     child: Image.asset(
                       'assets/icon.png',
+                      cacheWidth: 380,
                       fit: BoxFit.cover,
                       errorBuilder: (_, __, ___) => Container(
                         color: AppColors.primaryBlue,

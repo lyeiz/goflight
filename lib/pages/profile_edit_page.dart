@@ -47,7 +47,12 @@ class _ProfileEditPageState extends State<ProfileEditPage> {
   Future<void> _pickPhoto(ImageSource source) async {
     try {
       final picker = ImagePicker();
-      final picked = await picker.pickImage(source: source);
+      final picked = await picker.pickImage(
+        source: source,
+        maxWidth: 600,
+        maxHeight: 600,
+        imageQuality: 80,
+      );
       if (picked != null && mounted) {
         setState(() => _selectedPhotoPath = picked.path);
       }
@@ -189,6 +194,7 @@ class _ProfileEditPageState extends State<ProfileEditPage> {
                           ? ClipOval(
                               child: Image.file(
                                 File(_selectedPhotoPath!),
+                                cacheWidth: 280,
                                 fit: BoxFit.cover,
                               ),
                             )

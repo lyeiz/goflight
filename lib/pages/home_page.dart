@@ -177,6 +177,7 @@ class _HomePageState extends State<HomePage> {
                               ? ClipOval(
                                   child: Image.file(
                                     File(appState.profilePhotoAsset!),
+                                    cacheWidth: 160,
                                     fit: BoxFit.cover,
                                   ),
                                 )
@@ -296,6 +297,7 @@ class _HomePageState extends State<HomePage> {
                     children: [
                       Image.asset(
                         'assets/banner_travel_sale.png',
+                        cacheWidth: 720,
                         fit: BoxFit.cover,
                       ),
                       if (appState.appliedPromoCode != null)
@@ -374,10 +376,12 @@ class _HomePageState extends State<HomePage> {
                 separatorBuilder: (_, __) => const SizedBox(width: 14),
                 itemBuilder: (context, index) {
                   final place = POPULAR_PLACES[index];
-                  return _PopularPlaceCard(
-                    place: place,
-                    currency: appState.currency,
-                    onTap: () => _openSearch(prefilledTo: place.city),
+                  return RepaintBoundary(
+                    child: _PopularPlaceCard(
+                      place: place,
+                      currency: appState.currency,
+                      onTap: () => _openSearch(prefilledTo: place.city),
+                    ),
                   );
                 },
               ),
@@ -637,6 +641,7 @@ class _PopularPlaceCard extends StatelessWidget {
                 children: [
                   Image.asset(
                     place.imageAsset,
+                    cacheWidth: 720,
                     fit: BoxFit.cover,
                   ),
                   Positioned(

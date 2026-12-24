@@ -135,77 +135,81 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
                               dest.country.toLowerCase() ==
                                   widget.initial.toLowerCase();
 
-                      return InkWell(
-                        onTap: () => Navigator.of(context).pop(dest.city),
-                        child: Container(
-                          color: isSelected
-                              ? AppColors.selectedBlue
-                              : Colors.white,
-                          padding: const EdgeInsets.fromLTRB(22, 14, 22, 10),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Expanded(
-                                    child: Text(
-                                      dest.city,
-                                      style: TextStyle(
-                                        fontSize: 17,
-                                        fontWeight: FontWeight.bold,
-                                        color: isSelected
-                                            ? Colors.white
-                                            : AppColors.textDark,
+                      return RepaintBoundary(
+                        child: InkWell(
+                          onTap: () => Navigator.of(context).pop(dest.city),
+                          child: Container(
+                            color: isSelected
+                                ? AppColors.selectedBlue
+                                : Colors.white,
+                            padding: const EdgeInsets.fromLTRB(22, 14, 22, 10),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Expanded(
+                                      child: Text(
+                                        dest.city,
+                                        style: TextStyle(
+                                          fontSize: 17,
+                                          fontWeight: FontWeight.bold,
+                                          color: isSelected
+                                              ? Colors.white
+                                              : AppColors.textDark,
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 8,
-                                      vertical: 3,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: isSelected
-                                          ? Colors.white.withValues(alpha: 0.22)
-                                          : const Color(0xFFEEF2FF),
-                                      borderRadius: BorderRadius.circular(6),
-                                    ),
-                                    child: Text(
-                                      dest.code,
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.bold,
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 8,
+                                        vertical: 3,
+                                      ),
+                                      decoration: BoxDecoration(
                                         color: isSelected
                                             ? Colors.white
-                                            : AppColors.primaryBlue,
+                                                .withValues(alpha: 0.22)
+                                            : const Color(0xFFEEF2FF),
+                                        borderRadius: BorderRadius.circular(6),
+                                      ),
+                                      child: Text(
+                                        dest.code,
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.bold,
+                                          color: isSelected
+                                              ? Colors.white
+                                              : AppColors.primaryBlue,
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 3),
-                              Text(
-                                '${widget.title} · ${dest.airportName}',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontSize: 12.5,
-                                  color: isSelected
-                                      ? Colors.white.withValues(alpha: 0.9)
-                                      : AppColors.textMuted,
+                                  ],
                                 ),
-                              ),
-                              const SizedBox(height: 12),
-                              Container(
-                                height: 1,
-                                width: MediaQuery.of(context).size.width * 0.65,
-                                color: isSelected
-                                    ? Colors.white.withValues(alpha: 0.7)
-                                    : Colors.grey.shade400,
-                              ),
-                            ],
+                                const SizedBox(height: 3),
+                                Text(
+                                  '${widget.title} · ${dest.airportName}',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 12.5,
+                                    color: isSelected
+                                        ? Colors.white.withValues(alpha: 0.9)
+                                        : AppColors.textMuted,
+                                  ),
+                                ),
+                                const SizedBox(height: 12),
+                                Container(
+                                  height: 1,
+                                  width:
+                                      MediaQuery.of(context).size.width * 0.65,
+                                  color: isSelected
+                                      ? Colors.white.withValues(alpha: 0.7)
+                                      : Colors.grey.shade400,
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       );

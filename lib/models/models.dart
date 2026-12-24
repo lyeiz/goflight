@@ -44,6 +44,26 @@ class User {
       role: role ?? this.role,
     );
   }
+
+  Map<String, dynamic> toJson() => {
+        'email': email,
+        'password': password,
+        'fullName': fullName,
+        'phone': phone,
+        'birthDate': birthDate,
+        'nationality': nationality,
+        'role': role,
+      };
+
+  factory User.fromJson(Map<String, dynamic> json) => User(
+        email: json['email'] as String? ?? '',
+        password: json['password'] as String? ?? '',
+        fullName: json['fullName'] as String? ?? 'Pengguna',
+        phone: json['phone'] as String? ?? '',
+        birthDate: json['birthDate'] as String? ?? '',
+        nationality: json['nationality'] as String? ?? 'Indonesia',
+        role: json['role'] as String? ?? 'user',
+      );
 }
 
 /// Model untuk Penerbangan
@@ -125,6 +145,56 @@ class Flight {
     return (basePrice * (1 - (discountPercentage! / 100))).roundToDouble();
   }
 
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'airline': airline,
+        'from': from,
+        'to': to,
+        'fromCountry': fromCountry,
+        'toCountry': toCountry,
+        'fromAirport': fromAirport,
+        'toAirport': toAirport,
+        'departure': departure.toIso8601String(),
+        'arrival': arrival.toIso8601String(),
+        'price': price,
+        'cabinClass': cabinClass.index,
+        'status': status.index,
+        'delayMinutes': delayMinutes,
+        'discountPercentage': discountPercentage,
+        'isPromo': isPromo,
+        'isDirect': isDirect,
+        'baggageInfo': baggageInfo,
+        'gate': gate,
+        'terminal': terminal,
+      };
+
+  factory Flight.fromJson(Map<String, dynamic> json) => Flight(
+        id: json['id'] as String? ?? 'GF-001',
+        airline: json['airline'] as String? ?? 'Batik Air',
+        from: json['from'] as String? ?? 'Jakarta',
+        to: json['to'] as String? ?? 'Jepang',
+        fromCountry: json['fromCountry'] as String? ?? 'Indonesia',
+        toCountry: json['toCountry'] as String? ?? 'Jepang',
+        fromAirport: json['fromAirport'] as String? ?? 'CGK',
+        toAirport: json['toAirport'] as String? ?? 'NRT',
+        departure: DateTime.tryParse(json['departure'] as String? ?? '') ??
+            DateTime.now(),
+        arrival: DateTime.tryParse(json['arrival'] as String? ?? '') ??
+            DateTime.now().add(const Duration(hours: 6)),
+        price: (json['price'] as num?)?.toDouble() ?? 2499000,
+        cabinClass: CabinClass
+            .values[(json['cabinClass'] as int? ?? 0).clamp(0, CabinClass.values.length - 1)],
+        status: FlightStatusType.values[
+            (json['status'] as int? ?? 1).clamp(0, FlightStatusType.values.length - 1)],
+        delayMinutes: json['delayMinutes'] as int? ?? 0,
+        discountPercentage: (json['discountPercentage'] as num?)?.toDouble(),
+        isPromo: json['isPromo'] as bool? ?? false,
+        isDirect: json['isDirect'] as bool? ?? true,
+        baggageInfo: json['baggageInfo'] as String? ?? '20 kg',
+        gate: json['gate'] as String? ?? 'G4',
+        terminal: json['terminal'] as String? ?? 'Terminal 3',
+      );
+
   @override
   String toString() => 'Flight($id: $airline $from -> $to, Harga: $price)';
 }
@@ -179,6 +249,65 @@ class Booking {
     this.cancelledAt,
   });
 
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'flight': flight.toJson(),
+        'passengerName': passengerName,
+        'phone': phone,
+        'email': email,
+        'passengers': passengers,
+        'cabinClass': cabinClass.index,
+        'bookedAt': bookedAt.toIso8601String(),
+        'paymentMethod': paymentMethod.index,
+        'viaPayLater': viaPayLater,
+        'totalPrice': totalPrice,
+        'seatNumber': seatNumber,
+        'hasExtraBaggage': hasExtraBaggage,
+        'hasInsurance': hasInsurance,
+        'promoCode': promoCode,
+        'discountAmount': discountAmount,
+        'status': status.index,
+        'checkedIn': checkedIn,
+        'rating': rating,
+        'reviewText': reviewText,
+        'cancelReason': cancelReason,
+        'cancelledAt': cancelledAt?.toIso8601String(),
+      };
+
+  factory Booking.fromJson(Map<String, dynamic> json) => Booking(
+        id: json['id'] as String? ?? 'GF-000',
+        flight: Flight.fromJson(
+          (json['flight'] as Map<String, dynamic>?) ?? const {},
+        ),
+        passengerName: json['passengerName'] as String? ?? 'Pengguna',
+        phone: json['phone'] as String? ?? '',
+        email: json['email'] as String? ?? '',
+        passengers: json['passengers'] as int? ?? 1,
+        cabinClass: CabinClass
+            .values[(json['cabinClass'] as int? ?? 0).clamp(0, CabinClass.values.length - 1)],
+        bookedAt: DateTime.tryParse(json['bookedAt'] as String? ?? '') ??
+            DateTime.now(),
+        paymentMethod: PaymentMethod.values[
+            (json['paymentMethod'] as int? ?? 0)
+                .clamp(0, PaymentMethod.values.length - 1)],
+        viaPayLater: json['viaPayLater'] as bool? ?? false,
+        totalPrice: (json['totalPrice'] as num?)?.toDouble() ?? 0,
+        seatNumber: json['seatNumber'] as String? ?? '12A',
+        hasExtraBaggage: json['hasExtraBaggage'] as bool? ?? false,
+        hasInsurance: json['hasInsurance'] as bool? ?? false,
+        promoCode: json['promoCode'] as String?,
+        discountAmount: (json['discountAmount'] as num?)?.toDouble() ?? 0,
+        status: BookingStatus.values[
+            (json['status'] as int? ?? 0).clamp(0, BookingStatus.values.length - 1)],
+        checkedIn: json['checkedIn'] as bool? ?? false,
+        rating: (json['rating'] as num?)?.toDouble(),
+        reviewText: json['reviewText'] as String?,
+        cancelReason: json['cancelReason'] as String?,
+        cancelledAt: json['cancelledAt'] != null
+            ? DateTime.tryParse(json['cancelledAt'] as String)
+            : null,
+      );
+
   @override
   String toString() => 'Booking($id: $passengerName x$passengers)';
 }
@@ -193,16 +322,29 @@ class PayLaterAccount {
     required this.limit,
     required this.used,
     DateTime? dueDate,
-  }) : dueDate = dueDate ?? DateTime(DateTime.now().year, DateTime.now().month + 1, 20);
+  }) : dueDate =
+            dueDate ?? DateTime(DateTime.now().year, DateTime.now().month + 1, 20);
 
   double get available => (limit - used).clamp(0, limit);
   double get usageRatio => limit == 0 ? 0 : (available / limit).clamp(0.0, 1.0);
+
+  Map<String, dynamic> toJson() => {
+        'limit': limit,
+        'used': used,
+        'dueDate': dueDate.toIso8601String(),
+      };
+
+  factory PayLaterAccount.fromJson(Map<String, dynamic> json) => PayLaterAccount(
+        limit: (json['limit'] as num?)?.toDouble() ?? 5000000,
+        used: (json['used'] as num?)?.toDouble() ?? 1500000,
+        dueDate: DateTime.tryParse(json['dueDate'] as String? ?? ''),
+      );
 
   @override
   String toString() => 'PayLaterAccount(Limit: $limit, Digunakan: $used)';
 }
 
-/// Model untuk Riwayat Transaksi TPayLater (sesuai Figma TPayLater screen)
+/// Model untuk Riwayat Transaksi TPayLater
 class PayLaterTransaction {
   final String id;
   final String airline;
@@ -219,6 +361,26 @@ class PayLaterTransaction {
     required this.isPaid,
     required this.date,
   });
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'airline': airline,
+        'route': route,
+        'amount': amount,
+        'isPaid': isPaid,
+        'date': date.toIso8601String(),
+      };
+
+  factory PayLaterTransaction.fromJson(Map<String, dynamic> json) =>
+      PayLaterTransaction(
+        id: json['id'] as String? ?? 'TX-000',
+        airline: json['airline'] as String? ?? 'Garuda Indonesia',
+        route: json['route'] as String? ?? 'Jakarta-Singapore',
+        amount: (json['amount'] as num?)?.toDouble() ?? 0,
+        isPaid: json['isPaid'] as bool? ?? false,
+        date:
+            DateTime.tryParse(json['date'] as String? ?? '') ?? DateTime.now(),
+      );
 }
 
 /// Model untuk Tempat Populer
@@ -294,6 +456,22 @@ class PaymentAccount {
     required this.type,
     this.isDefault = false,
   });
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'label': label,
+        'maskedNumber': maskedNumber,
+        'type': type,
+        'isDefault': isDefault,
+      };
+
+  factory PaymentAccount.fromJson(Map<String, dynamic> json) => PaymentAccount(
+        id: json['id'] as String? ?? 'pm_0',
+        label: json['label'] as String? ?? 'Card',
+        maskedNumber: json['maskedNumber'] as String? ?? '•••• 0000',
+        type: json['type'] as String? ?? 'Visa',
+        isDefault: json['isDefault'] as bool? ?? false,
+      );
 
   @override
   String toString() => 'PaymentAccount($type: $label)';
